@@ -1,0 +1,138 @@
+Here is a complete, step-by-step guide to writing unit tests in JUnit 5 from scratch.
+
+---
+
+## 1. What is a Unit Test?
+A **Unit Test** tests the smallest piece of code (usually a single method) in isolation.
+You feed it known inputs and verify if the output matches your expectations.
+
+Every unit test answers three questions:
+1. **Given** (or Arrange): What is my input / setup?
+2. **When** (or Act): What method am I executing?
+3. **Then** (or Assert): Did I get the expected result?
+
+This is called the **AAA Pattern** (**A**rrange, **A**ct, **A**ssert).
+
+---
+
+## 2. Core JUnit 5 Annotations to Know
+
+| Annotation | Purpose |
+| :--- | :--- |
+| `@Test` | Tells JUnit this method is a test case to execute. |
+| `@BeforeEach` | Runs **before every single test method** (useful for creating fresh objects). |
+| `@AfterEach` | Runs **after every test method** (useful for cleaning up resources). |
+| `@BeforeAll` / `@AfterAll` | Runs once before/after all tests in the class (must be `static`). |
+| `@DisplayName("...")` | Gives a human-readable title to the test in Eclipse test runner. |
+| `@Disabled` | Skips/ignores a test. |
+
+---
+
+## 3. How to Structure a Test Class Step-by-Step
+
+Let's look at how to build [CalculatorTest.java](file:///d:/SpringBoot/junit-learning/src/test/java/com/bhavesh/junit/junit_learning/CalculatorTest.java).
+
+### Step 1: Declare the Class and the Object under test
+```java
+package com.bhavesh.junit.junit_learning;
+
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+public class CalculatorTest {
+
+    private Calculator calculator; // The class we want to test
+```
+
+---
+
+### Step 2: Use `@BeforeEach` to initialize a fresh object
+Instead of writing `Calculator calculator = new Calculator();` inside every single test, do it once before each test runs:
+
+```java
+    @BeforeEach
+    void setUp() {
+        calculator = new Calculator(); // Fresh instance for every test
+    }
+```
+* **Why `@BeforeEach`?** It guarantees test independence. If one test modifies an object's state, it won't affect any other test.
+
+---
+
+### Step 3: Write your first test method with the AAA pattern
+
+Test methods in JUnit 5 should be `void` and can have **package-private** visibility (no need to write `public`).
+
+```java
+    @Test
+    @DisplayName("Should add two positive numbers correctly")
+    void testAddPositiveNumbers() {
+        // 1. Arrange (Inputs)
+        double num1 = 10.0;
+        double num2 = 20.0;
+        double expected = 30.0;
+
+        // 2. Act (Call the actual method)
+        double actual = calculator.add(num1, num2);
+
+        // 3. Assert (Verify actual vs expected)
+        assertEquals(expected, actual, "10.0 + 20.0 should be 30.0");
+    }
+```
+
+---
+
+### Step 4: Write Edge Cases / Negative Cases
+A good developer doesn't just test happy paths (positive numbers). Test edge cases too:
+1. Negative numbers: `calculator.add(-5.0, -10.0)`
+2. Zero: `calculator.add(0.0, 5.0)`
+3. Decimal precision: `calculator.add(0.1, 0.2)`
+
+```java
+    @Test
+    @DisplayName("Should add negative numbers correctly")
+    void testAddNegativeNumbers() {
+        double actual = calculator.add(-5.0, -15.0);
+        assertEquals(-20.0, actual);
+    }
+```
+
+---
+
+### Step 5: How to Test Exceptions (`assertThrows`)
+What happens when someone divides by zero? We wrote `Calculator` to throw an `IllegalArgumentException`. We can test that exception:
+
+```java
+    @Test
+    @DisplayName("Should throw IllegalArgumentException when divisor is zero")
+    void testDivideByZero() {
+        // assertThrows takes:
+        // 1. Expected Exception Class
+        // 2. A lambda expression () -> methodCall
+        IllegalArgumentException exception = assertThrows(
+            IllegalArgumentException.class, 
+            () -> calculator.divide(10.0, 0.0)
+        );
+
+        // Verify the exception message
+        assertEquals("Divisor cannot be zero", exception.getMessage());
+    }
+```
+
+---
+
+## 4. Key Assertion Methods to Remember
+
+All assertions come from `org.junit.jupiter.api.Assertions.*`:
+
+```java
+assertEquals(expected, actual);        // Checks if two values are equal
+assertNotEquals(unexpected, actual);  // Checks values are not equal
+assertTrue(booleanCondition);         // Checks condition is true
+assertFalse(booleanCondition);        // Checks condition is false
+assertNull(object);                   // Checks object is null
+assertNotNull(object);                // Checks object is not null
+assertThrows(Exception.class, () -> ...); // Checks exception is thrown
+```
+
+---
